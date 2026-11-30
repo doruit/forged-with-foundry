@@ -6,4 +6,4 @@ pyyaml>=6.0.3
 jsonschema>=4.23.0
 pytest>=9.2.0
 azure-monitor-opentelemetry-exporter>=1.0.0b59
-opentelemetry-sdk>=1.30.0
+opentelemetry-sdk>=1.45.2
