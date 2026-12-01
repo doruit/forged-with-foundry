@@ -62,13 +62,13 @@ jobs:
         run: |
           set -uo pipefail
           CONTRACT="${CONTROL_DIR}/candidate/.fwf/agents/chg-002-support-assistant/governance.yaml"
+          # The step shell runs with -e; capture each gate's exit code instead of aborting.
+          shared=0; own=0
           bash scripts/deployment_gate.sh \
             --manifest examples/deployment-manifests/chg-002-only.yaml \
             --profile chg-002-only --root "${CONTROL_DIR}/candidate" \
-            --evidence-out chg-002-gate-evidence.json
-          shared=$?
-          decision="$(cd "${CONTROL_DIR}" && python -m src.chg_002 gate --root candidate)"
-          own=$?
+            --evidence-out chg-002-gate-evidence.json || shared=$?
+          decision="$(cd "${CONTROL_DIR}" && python -m src.chg_002 gate --root candidate)" || own=$?
           printf '%s\n' "${decision}"
           # The repository ships the candidate without a regression test, so that
           # the demo starts blocked. On a pull request that leaves it that way, the
