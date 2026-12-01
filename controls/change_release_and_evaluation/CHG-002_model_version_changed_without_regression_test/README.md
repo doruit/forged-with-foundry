@@ -348,6 +348,10 @@ All commands run from this control's folder unless stated otherwise.
    Expect pass rates per evaluator for both runs. If the candidate is not
    worse, the gate returns `release_allowed`. Commit the updated contract
    through a pull request: that merge is the AI Engineering Lead's approval.
+   On that pull request the [CHG-002 workflow](../../../.github/workflows/chg-002-model-change-gate.yml)
+   requires both gates to allow; while the candidate is still in its shipped
+   state without a regression test, the workflow only checks that it is
+   blocked for exactly that reason.
 2. **Release.** `bash infra/release.sh` re-runs the gate, adds exactly this
    model version to the Policy allow-list, deploys it to production, creates
    a production agent version on it and writes `release/release-baseline.json`

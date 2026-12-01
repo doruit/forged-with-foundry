@@ -57,13 +57,31 @@ jobs:
           sudo mv conftest /usr/local/bin/
           rm conftest.tar.gz
       - name: Gate the deployment candidate (credential-free)
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          CONTRACT="${CONTROL_DIR}/candidate/.fwf/agents/chg-002-support-assistant/governance.yaml"
           bash scripts/deployment_gate.sh \
             --manifest examples/deployment-manifests/chg-002-only.yaml \
             --profile chg-002-only --root "${CONTROL_DIR}/candidate" \
             --evidence-out chg-002-gate-evidence.json
-          cd "${CONTROL_DIR}" && python -m src.chg_002 gate --root candidate
+          shared=$?
+          decision="$(cd "${CONTROL_DIR}" && python -m src.chg_002 gate --root candidate)"
+          own=$?
+          printf '%s\n' "${decision}"
+          # The repository ships the candidate without a regression test, so that
+          # the demo starts blocked. On a pull request that leaves it that way, the
+          # expected outcome is a block for exactly that reason; once evidence is
+          # recorded, or for any release run, both gates must allow.
+          if [[ "${EVENT}" == "pull_request" ]] && ! grep -q "regressionTest:" "${CONTRACT}"; then
+            if [[ ${shared} -ne 0 && ${own} -ne 0 ]] && grep -q '"reason": "chg_002_regression_test_missing"' <<<"${decision}"; then
+              echo "::notice::Shipped demo candidate is blocked as expected (chg_002_regression_test_missing)."
+              exit 0
+            fi
+            echo "::error::Shipped demo candidate did not produce the expected block."; exit 1
+          fi
+          [[ ${shared} -eq 0 && ${own} -eq 0 ]] || { echo "::error::Candidate gate blocked the change."; exit 1; }
       - name: Preserve gate evidence when available
         if: always()
         uses: actions/upload-artifact@v7

@@ -113,3 +113,5 @@ def test_release_job_depends_on_the_credential_free_gate_and_policy_route_is_sep
     assert "permissions" not in jobs["candidate-gate"]  # credential-free: inherits contents: read only
     gate_steps = " ".join(step.get("run", "") for step in jobs["candidate-gate"]["steps"])
     assert "deployment_gate.sh" in gate_steps and "src.chg_002 gate" in gate_steps
+    # A pull request that leaves the shipped (blocked) candidate unchanged expects exactly that block.
+    assert "chg_002_regression_test_missing" in gate_steps and '"${EVENT}" == "pull_request"' in gate_steps
