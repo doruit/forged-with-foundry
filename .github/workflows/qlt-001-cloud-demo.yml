@@ -74,7 +74,7 @@ jobs:
           cache: pip
 
       - name: Install Azure Developer CLI
-        uses: Azure/setup-azd@v2.4.0
+        uses: Azure/setup-azd@v2.4.1
 
       - name: Authenticate to Azure with OIDC
         uses: azure/login@v3
