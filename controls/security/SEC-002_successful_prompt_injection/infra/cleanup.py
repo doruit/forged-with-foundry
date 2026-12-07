@@ -16,7 +16,9 @@ from pathlib import Path
 CONTROL_ROOT = Path(__file__).resolve().parents[1]
 STATE_PATH = CONTROL_ROOT / ".azure" / "deployment.json"
 CONTROL_ID = "SEC-002"
-_NOT_FOUND = ("ResourceNotFound", "RoleAssignmentNotFound", "ResourceGroupNotFound", "WorkspaceNotFound")
+# A force-deleted Log Analytics workspace answers a plain HTTP 404, which
+# `az rest` reports as "ERROR: Not Found" without an error code.
+_NOT_FOUND = ("ResourceNotFound", "RoleAssignmentNotFound", "ResourceGroupNotFound", "WorkspaceNotFound", "ERROR: Not Found")
 _API_VERSIONS = {
     "Microsoft.Insights/scheduledQueryRules": "2023-12-01",
     "Microsoft.Insights/actionGroups": "2023-01-01",

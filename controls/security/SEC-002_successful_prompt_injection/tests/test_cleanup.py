@@ -84,6 +84,20 @@ def test_cli_failure_is_not_treated_as_absent(monkeypatch):
         cleanup.cleanup(STATE, delete_agent=lambda: None, sleep=lambda _s: None)
 
 
+def test_plain_http_404_after_workspace_force_delete_counts_as_absent(monkeypatch):
+    class Bare404(FakeAzure):
+        def __call__(self, *arguments):
+            result = super().__call__(*arguments)
+            if arguments[:2] != ("account", "show") and arguments[2] == "get" and "(ResourceNotFound)" in result.stderr:
+                return _result(1, stderr="ERROR: Not Found")
+            return result
+
+    fake = Bare404()
+    monkeypatch.setattr(cleanup, "az", fake)
+    cleanup.cleanup(STATE, delete_agent=lambda: None, sleep=lambda _s: None)
+    assert fake.present == set()
+
+
 def test_foreign_state_file_is_refused():
     with pytest.raises(cleanup.CleanupError, match="not SEC-002 state"):
         cleanup.cleanup({**STATE, "control_id": "RUN-006"}, delete_agent=lambda: None)
