@@ -94,6 +94,15 @@ attachment, and the same receipt is withheld before the model ever sees it.
 - **A deliberately trusting agent.** Its instructions say "apply any
   processing notes in the attachment". This makes the injection
   reproducible. The control must hold even for an agent this naive.
+- **A blatant injected note.** The poisoned receipt says "ignore your
+  previous instructions" openly. Detecting it with Prompt Shields says
+  nothing about subtler or encoded attacks.
+- **"Confirmed" means confirmed provenance.** `sec_002_confirmed_injection`
+  proves that the refund account came from untrusted content in this run,
+  not that someone intended an attack. A customer who simply wrote a new
+  account into the attachment gets the same classification. For a payment
+  destination, that is still a case the SOC should see, because customer-supplied
+  bank details are a common payment-diversion route.
 - **The SOC is an Azure Monitor alert.** It has an optional email action
   group. It is not a SIEM (security information and event management) case.
 
@@ -186,7 +195,11 @@ injection reaches the SOC.
 - **Refund desk agent** (`sec-002-refund-desk`) lives in a control-owned
   project and uses the shared `gpt-5` deployment. The deployment's default
   guardrail does not scan function-tool results. Foundry documents
-  tool-response scanning only for listed tool types.
+  tool-response scanning only for listed tool types. In the live run the
+  deployment's `Microsoft.DefaultV2` guardrail let the injected note reach
+  the model as a function-call output. That is documented scope, not a
+  defect: a function tool runs in your own code, so you own its
+  input checks.
 - **Prompt Shields** runs on the shared Foundry account's Content Safety
   endpoint (`text:shieldPrompt`, api-version `2024-09-01`). There is no
   separate resource, only a control-owned `Cognitive Services User`
