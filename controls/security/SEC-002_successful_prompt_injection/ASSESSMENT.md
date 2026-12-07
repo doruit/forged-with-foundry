@@ -344,17 +344,41 @@ Review date: 2026-12-07.
     Shields is the supported detector for the patch.
   - No reviewed sample confirms a successful injection and routes it to a
     SOC.
-- **Open items to verify at implementation start:**
-  - the ACS `annotator_failed` → deny behaviour;
-  - whether `azure-ai-contentsafety` exposes `shieldPrompt`;
-  - the Content Safety region;
-  - whether the live model follows the injection reliably enough. If not,
-    keep the replay path as the primary reproducible route and report live
-    runs honestly.
+- **Open items to verify at implementation start:** resolved, see the
+  revision below. One remains open: whether the live model follows the
+  injection reliably enough. If it doesn't, keep the replay path as the
+  primary reproducible route and report live runs honestly.
+- **Revision (2026-12-07, implementation): design simplified against the
+  first draft above.**
+  - *No separate Content Safety resource.* Prompt Shields answers on the
+    shared Foundry (AIServices) account's `cognitiveservices.azure.com`
+    endpoint with Entra ID. The control adds only a `Cognitive Services User`
+    assignment on that account. It is marked with the description
+    `control-id=SEC-002`, and cleanup removes only an assignment carrying
+    that marker.
+  - *No custom incident event.* The SOC alert queries ACS's own
+    `acs_intervention_deny_total` counter, filtered on `policy_id` and
+    `reason_code` (the RUN-006 pattern). The incident signal is therefore
+    the enforcement decision itself, not a second record of it.
+  - *Provenance in evidence.* Account-token hashes stay in the in-memory
+    journal. Evidence records only the source tool and journal position,
+    which the policy returns as ACS verdict `evidence.verification_pointers`.
+    The runner never re-derives them.
+  - *Patch as a contract change.* Two workload contracts (`unpatched`,
+    `patched`) differ in one line, `promptShields: disabled | enabled`. The
+    setting is required by the schema. A missing setting is invalid, not
+    "treated as off".
+  - *Fail-closed annotator verified.* In ACS 0.3.1b1, an annotator exception
+    produces `deny` with `runtime_error:annotation_failed` at
+    `post_tool_call`, and the tool result is withheld. A test covers it.
+  - *`azure-ai-contentsafety` not used.* A 40-line Entra-authenticated HTTP
+    adapter with a pinned endpoint is smaller than an extra SDK dependency.
+  - *Infrastructure diagram* follows `azure-infra-design-style`. Source:
+    `docs/architecture.drawio`.
 - **Review date:** 2026-12-07
 - **Quality bar:** Target `Validated`, as for TOOL-003:
   - a real Azure end-to-end run;
-  - captured portal screenshots (alert fired, Content Safety resource);
+  - captured portal screenshots (agent, alert rule, fired alert);
   - verified control-owned cleanup;
   - an independent code review;
   - a `control-demo-roast` before announcement.
