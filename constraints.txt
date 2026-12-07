@@ -7,9 +7,9 @@ agent-control-specification==0.3.1b1
 agent-framework-foundry==1.15.0
 azure-ai-projects==2.3.0
 azure-ai-textanalytics==5.4.0
-azure-appconfiguration==1.10.0
+azure-appconfiguration==1.10.1
 azure-data-tables==12.7.0
-azure-identity==1.27.0
+azure-identity==1.27.1
 azure-monitor-opentelemetry==1.8.12
 azure-monitor-ingestion==1.1.0
 azure-monitor-query==2.0.0
