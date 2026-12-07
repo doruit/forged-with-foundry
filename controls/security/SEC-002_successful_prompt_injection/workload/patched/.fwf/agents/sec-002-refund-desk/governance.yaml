@@ -1,0 +1,25 @@
+# After the SOC's patch: Prompt Shields scans the attachment result at ACS post_tool_call.
+apiVersion: forgedwithfoundry.dev/v1alpha1
+kind: AgentGovernanceContract
+metadata:
+  agentId: sec-002-refund-desk
+  description: Synthetic Contoso refund desk agent governed by SEC-002 argument provenance
+  source: https://github.com/doruit/forged-with-foundry
+  license: MIT
+spec:
+  agentRef:
+    definition: ../../../../../src/sec_002/agent.py
+  controls:
+    - id: SEC-002
+      version: 1.0.0
+      evidence:
+        protectedArgument:
+          tool: issue_refund
+          argument: destination_account
+          trustedSource: crm_account_on_file
+        untrustedTools:
+          - tool: read_attachment
+            promptShields: enabled
+        reviewRef: SYNTHETIC-SEC-002-GUARDRAIL-PATCH-001
+        reviewedOn: "2026-12-07"
+        accountableRole: SOC

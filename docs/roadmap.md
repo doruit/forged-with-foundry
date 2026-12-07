@@ -102,7 +102,7 @@ in the root README instead of this full roadmap.
 | Planned | [KNW-004](../controls/data_and_knowledge/KNW-004_retrieval_relevance_low/README.md) | Live | Retrieval | Retrieval relevance low |
 | Planned | [KNW-005](../controls/data_and_knowledge/KNW-005_permission_trimming_failure/README.md) | Live | Access Control | Permission trimming failure |
 | Planned | [SEC-001](../controls/security/SEC-001_prompt_injection_attempts/README.md) | Live | Security | Prompt injection attempts |
-| Planned | [SEC-002](../controls/security/SEC-002_successful_prompt_injection/README.md) | Live | Security | Successful prompt injection |
+| ✅ Implemented | [SEC-002](../controls/security/SEC-002_successful_prompt_injection/README.md) | Live | Security | Successful prompt injection |
 | Planned | [SEC-003](../controls/security/SEC-003_unauthorized_access/README.md) | Live | Security | Unauthorized access |
 | Planned | [SEC-004](../controls/security/SEC-004_data_exfiltration_attempt/README.md) | Live | Security | Data exfiltration attempt |
 | Planned | [SEC-005](../controls/security/SEC-005_secret_exposure/README.md) | Live | Security | Secret exposure |

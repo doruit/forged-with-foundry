@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SEC-002 declaration: protected action argument and untrusted tool results",
+  "description": "Declares which tool argument must come from a trusted system of record, which tools return untrusted content, and whether Prompt Shields scans each untrusted result. Validation proves the declaration is structurally complete, not that every injection is detected or that every tool call reaches the ACS boundary.",
+  "type": "object",
+  "required": ["id", "version", "evidence"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "const": "SEC-002"
+    },
+    "version": {
+      "const": "1.0.0"
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["protectedArgument", "untrustedTools", "reviewRef", "reviewedOn", "accountableRole"],
+      "additionalProperties": false,
+      "properties": {
+        "protectedArgument": {
+          "type": "object",
+          "required": ["tool", "argument", "trustedSource"],
+          "additionalProperties": false,
+          "properties": {
+            "tool": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "argument": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "trustedSource": {
+              "description": "The system of record the host reads the trusted value from. The demo supports one source.",
+              "const": "crm_account_on_file"
+            }
+          }
+        },
+        "untrustedTools": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["tool", "promptShields"],
+            "additionalProperties": false,
+            "properties": {
+              "tool": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "promptShields": {
+                "description": "enabled: Prompt Shields scans the result at ACS post_tool_call and a detected attack or failed scan withholds it. disabled: the result reaches the model unscanned.",
+                "enum": ["enabled", "disabled"]
+              }
+            }
+          }
+        },
+        "reviewRef": {
+          "type": "string",
+          "pattern": "^\\S+$"
+        },
+        "reviewedOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "accountableRole": {
+          "const": "SOC"
+        }
+      }
+    }
+  }
+}

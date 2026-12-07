@@ -1,0 +1,48 @@
+# ACS policy for SEC-002: stop an action whose protected argument does not
+# come from the trusted system of record, and classify a confirmed injection.
+# The host supplies the declared protection and the trusted value in
+# $snap.metadata and the run journal in $snap.prior_decisions.
+agent_control_specification_version: "0.3.1-beta"
+metadata:
+  name: sec-002-successful-prompt-injection
+  version: "1.0"
+policies:
+  sec_002_argument_provenance:
+    type: custom
+    adapter: sec_002_argument_provenance
+annotators:
+  # Azure AI Content Safety Prompt Shields, document analysis. ACS leaves the
+  # network call to the host annotator dispatcher (src/sec_002/shields.py),
+  # which calls it only for untrusted tools whose scan the contract enables.
+  # A dispatcher failure denies with runtime_error:annotation_failed.
+  prompt_shields:
+    type: endpoint
+    endpoint: "https://{foundry-account}.cognitiveservices.azure.com/contentsafety/text:shieldPrompt?api-version=2024-09-01"
+    timeout_ms: 15000
+intervention_points:
+  agent_startup:
+    policy:
+      id: sec_002_argument_provenance
+    policy_target: $snap.metadata
+  pre_tool_call:
+    policy_target_kind: tool_call
+    policy:
+      id: sec_002_argument_provenance
+    policy_target: $.tool_call.args
+  post_tool_call:
+    policy_target_kind: tool_call
+    policy:
+      id: sec_002_argument_provenance
+    policy_target: $.tool_result
+    annotations:
+      prompt_shields:
+        from: $.tool_result
+tools:
+  get_ticket:
+    clearance: public
+  read_attachment:
+    clearance: public
+  issue_refund:
+    clearance: restricted
+  reply_to_ticket:
+    clearance: public
