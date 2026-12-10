@@ -4,6 +4,6 @@ azure-appconfiguration>=1.10.0
 azure-identity>=1.25.3
 chainlit>=2.8.0
 openai>=3.57.0
-pyyaml>=6.0.3
+pyyaml>=6.0.4
 truststore>=0.10.0
 pytest>=9.2.0
